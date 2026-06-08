@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FASCINÉ 光感防衛任務</title>
+  <style>
+    :root {
+      --ink: #20201e;
+      --muted: #716b63;
+      --paper: #f8f6ef;
+      --aqua: #8bb9ae;
+      --gold: #b99c62;
+      --clay: #c98676;
+      --leaf: #8f9a6b;
+      --cream: #fffdfa;
+      --line: rgba(32, 32, 30, .13);
+      --shadow: 0 26px 78px rgba(42, 38, 32, .14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+      background:
+        linear-gradient(90deg, rgba(32, 32, 30, .045) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(32, 32, 30, .035) 1px, transparent 1px),
+        radial-gradient(circle at 18% 12%, rgba(185, 156, 98, .16), transparent 24rem),
+        radial-gradient(circle at 86% 18%, rgba(139, 185, 174, .18), transparent 22rem),
+        linear-gradient(135deg, #f8f6ef 0%, #f3efe4 46%, #f8f4ee 100%);
+      background-size: 42px 42px, 42px 42px, auto, auto, auto;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+      gap: clamp(22px, 4vw, 52px);
+      align-items: stretch;
+      padding: clamp(18px, 4vw, 48px);
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: calc(100vh - clamp(36px, 8vw, 96px));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #5d574f;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(53, 71, 68, .08);
+    }
+
+    .mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 7vw, 74px);
+      line-height: .96;
+      font-weight: 500;
+      letter-spacing: 0;
+      max-width: 410px;
+    }
+
+    .lead {
+      margin: 22px 0 26px;
+      color: #4b4741;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 26px;
+    }
+
+    .chip {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      background: rgba(255, 255, 255, .66);
+      border: 1px solid var(--line);
+      color: #4c4a45;
+      font-size: 13px;
+    }
+
+    .chip i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .primary,
+    .outline,
+    .link-button {
+      min-height: 50px;
+      padding: 0 18px;
+      border: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .primary {
+      color: #fff;
+      background: var(--ink);
+      box-shadow: 0 15px 34px rgba(36, 36, 35, .22);
+    }
+
+    .primary:disabled {
+      cursor: default;
+      opacity: .72;
+      transform: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .outline,
+    .link-button {
+      color: var(--ink);
+      background: rgba(255, 255, 255, .7);
+      border: 1px solid var(--line);
+    }
+
+    .primary:hover,
+    .outline:hover,
+    .link-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 88px;
+      padding: 14px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(255, 255, 255, .86);
+      box-shadow: 0 16px 36px rgba(42, 38, 32, .08);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .arena-wrap {
+      min-height: calc(100vh - clamp(36px, 8vw, 96px));
+      display: grid;
+      align-items: stretch;
+    }
+
+    .arena {
+      position: relative;
+      min-height: 640px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.54)),
+        radial-gradient(circle at 48% 42%, rgba(185, 156, 98, .14), transparent 22rem),
+        radial-gradient(circle at 62% 58%, rgba(139, 185, 174, .18), transparent 26rem);
+      border: 1px solid rgba(255,255,255,.86);
+      box-shadow: var(--shadow);
+      cursor: crosshair;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .arena::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(32,32,30,.11);
+      pointer-events: none;
+    }
+
+    .arena.ready::after {
+      content: attr(data-message);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 34px;
+      text-align: center;
+      color: rgba(32, 32, 30, .84);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 5vw, 60px);
+      line-height: 1.05;
+      background: rgba(248, 246, 239, .74);
+      backdrop-filter: blur(8px);
+      z-index: 5;
+    }
+
+    .skin-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(38vw, 310px);
+      min-width: 240px;
+      aspect-ratio: 3 / 4;
+      transform: translate(-50%, -50%);
+      border-radius: 50% 50% 46% 46% / 18% 18% 12% 12%;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.5)),
+        radial-gradient(circle at 38% 28%, rgba(185,156,98,.22), transparent 24%),
+        radial-gradient(circle, rgba(139, 185, 174, .34), rgba(244, 231, 215, .72));
+      border: 1px solid rgba(32,32,30,.14);
+      box-shadow: 0 0 0 18px rgba(255,255,255,.34), 0 30px 70px rgba(42, 38, 32, .16);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      transition: transform .22s ease, filter .22s ease;
+      pointer-events: none;
+    }
+
+    .skin-core.hit {
+      transform: translate(-50%, -50%) scale(1.05);
+      filter: brightness(1.08);
+    }
+
+    .skin-core.complete {
+      animation: coreComplete .9s ease both;
+    }
+
+    .product-focus {
+      width: 100%;
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      justify-items: center;
+      gap: 10px;
+    }
+
+    .focus-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .product-image {
+      width: min(84%, 255px);
+      max-height: 345px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid rgba(32, 32, 30, .08);
+      box-shadow: 0 24px 46px rgba(42, 38, 32, .12);
+    }
+
+    .official-product-slot {
+      width: min(78%, 220px);
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(255, 255, 255, .58);
+      border: 1px dashed rgba(32, 32, 30, .22);
+      text-align: center;
+      box-shadow: 0 24px 46px rgba(42, 38, 32, .1);
+    }
+
+    .official-product-slot strong {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .official-product-slot span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .product-tube {
+      width: 128px;
+      height: 238px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 58px 58px 20px 20px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.96), rgba(242,235,222,.78) 58%, rgba(201,188,167,.46)),
+        linear-gradient(180deg, #fffdf8 0%, #f3ead8 72%, #e3d7c4 100%);
+      border: 1px solid rgba(32,32,30,.18);
+      box-shadow: 0 24px 42px rgba(42,38,32,.16), inset 0 0 0 8px rgba(255,255,255,.3);
+      overflow: hidden;
+    }
+
+    .product-tube::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      right: 20px;
+      width: 17px;
+      height: 146px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.58);
+    }
+
+    .product-tube::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 36px;
+      border-radius: 7px 7px 12px 12px;
+      background: #20201e;
+      box-shadow: inset 0 7px 0 rgba(255,255,255,.08);
+    }
+
+    .tube-copy {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      transform: translateY(-18px);
+      width: 100%;
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    .tube-copy strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .tube-copy b {
+      font-size: 14px;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+
+    .tube-copy span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tube-line {
+      width: 44px;
+      height: 1px;
+      background: rgba(32,32,30,.28);
+      margin: 2px 0;
+    }
+
+    .shade-dots {
+      position: absolute;
+      left: 18px;
+      bottom: 58px;
+      display: flex;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .shade-dots i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(32,32,30,.18);
+      background: #ead6bf;
+    }
+
+    .shade-dots i:nth-child(2) {
+      background: #f7f2e8;
+    }
+
+    .focus-tags {
+      width: min(100%, 230px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .focus-tags span {
+      min-height: 24px;
+      padding: 4px 8px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(32,32,30,.1);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .bubble {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--left);
+      top: var(--top);
+      border-radius: 50% 50% 50% 18%;
+      border: 1px solid rgba(36, 36, 35, .12);
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 18px 42px rgba(42, 38, 32, .13), inset 0 0 0 10px rgba(255,255,255,.26);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      cursor: pointer;
+      animation: drift var(--speed) ease-in-out infinite, popIn .22s ease both;
+      z-index: 3;
+      rotate: -12deg;
+    }
+
+    .bubble::before {
+      content: "";
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      left: 23%;
+      top: 18%;
+      border-radius: 50%;
+      background: rgba(255,255,255,.82);
+    }
+
+    .bubble.good {
+      background: rgba(139, 185, 174, .34);
+    }
+
+    .bubble.good:nth-child(3n) {
+      background: rgba(185, 156, 98, .22);
+    }
+
+    .bubble.bad {
+      background: rgba(201, 134, 118, .34);
+    }
+
+    .bubble.uv {
+      border-color: rgba(185, 156, 98, .3);
+      background: rgba(244, 232, 205, .78);
+    }
+
+    .bubble.texture {
+      border-color: rgba(139, 185, 174, .32);
+      background: rgba(224, 239, 235, .78);
+    }
+
+    .bubble.makeup {
+      border-color: rgba(201, 134, 118, .3);
+      background: rgba(247, 224, 218, .78);
+    }
+
+    .bubble.refresh {
+      border-color: rgba(143, 154, 107, .34);
+      background: rgba(231, 236, 210, .78);
+    }
+
+    .bubble.cleanse {
+      border-color: rgba(113, 107, 99, .24);
+      background: rgba(236, 232, 225, .8);
+    }
+
+    .bubble.bad b {
+      color: #7b4b40;
+    }
+
+    .bubble button {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 50% 50% 50% 18%;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      color: inherit;
+    }
+
+    .bubble b,
+    .bubble em,
+    .bubble mark {
+      position: relative;
+      z-index: 1;
+      display: block;
+      font-style: normal;
+      rotate: 12deg;
+    }
+
+    .bubble mark {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.72);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .bubble.bad mark {
+      color: #8f5145;
+    }
+
+    .bubble b {
+      font-size: clamp(12px, 1.6vw, 16px);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .bubble em {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .bubble.popped {
+      pointer-events: none;
+      animation: popOut .28s ease forwards;
+    }
+
+    .float-score {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      color: var(--ink);
+      font-weight: 800;
+      animation: scoreUp .68s ease forwards;
+      pointer-events: none;
+    }
+
+    .combo {
+      min-height: 32px;
+      margin-top: 12px;
+      color: #9a6f36;
+      font-weight: 800;
+    }
+
+    .result {
+      display: none;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .result.show {
+      display: grid;
+      animation: resultIn .36s ease both;
+    }
+
+    .result-card {
+      padding: 16px;
+      background: rgba(255, 255, 255, .74);
+      border: 1px solid var(--line);
+    }
+
+    .certificate {
+      padding: 18px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.84), rgba(248,246,239,.76)),
+        rgba(255,255,255,.74);
+      border: 1px solid rgba(32, 32, 30, .16);
+      box-shadow: 0 18px 42px rgba(42, 38, 32, .1);
+    }
+
+    .certificate-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .certificate small {
+      color: var(--muted);
+    }
+
+    .certificate h2 {
+      margin: 5px 0 0;
+      font-size: 24px;
+      line-height: 1.18;
+    }
+
+    .certificate-badge {
+      min-width: 82px;
+      padding: 8px 10px;
+      border: 1px dashed rgba(32,32,30,.22);
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255,255,255,.64);
+    }
+
+    .certificate-badge b {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .certificate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .certificate-item {
+      min-height: 64px;
+      padding: 10px;
+      border: 1px solid rgba(32,32,30,.1);
+      background: rgba(255,255,255,.58);
+    }
+
+    .certificate-item b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .certificate-item span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .certificate-note {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid rgba(32,32,30,.1);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .result-card small {
+      color: var(--muted);
+    }
+
+    .result-card h2 {
+      margin: 6px 0 8px;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: #4c4a45;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .reward {
+      display: none;
+      padding: 16px;
+      background:
+        linear-gradient(135deg, rgba(185, 156, 98, .18), rgba(139, 185, 174, .18)),
+        rgba(255,255,255,.76);
+      border: 1px dashed rgba(36,36,35,.24);
+      animation: rewardGlow 1.6s ease-in-out infinite;
+    }
+
+    .reward b {
+      display: block;
+      font-size: 44px;
+      line-height: 1;
+      margin: 4px 0;
+    }
+
+    .reward span,
+    .reward small {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rules {
+      margin-top: 14px;
+      padding: 12px 14px;
+      color: var(--muted);
+      background: rgba(255,255,255,.58);
+      border: 1px solid rgba(32,32,30,.1);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .rules b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--aqua);
+      pointer-events: none;
+      z-index: 7;
+      animation: spark .62s ease-out forwards;
+    }
+
+    .spark:nth-child(odd) {
+      background: var(--gold);
+    }
+
+    @keyframes drift {
+      0%, 100% {
+        transform: translate(0, 0);
+      }
+      50% {
+        transform: translate(var(--dx), var(--dy));
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(.72);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes popOut {
+      to {
+        opacity: 0;
+        transform: scale(1.35);
+      }
+    }
+
+    @keyframes scoreUp {
+      to {
+        opacity: 0;
+        transform: translate(-50%, -170%);
+      }
+    }
+
+    @keyframes resultIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spark {
+      to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0);
+      }
+    }
+
+    @keyframes coreComplete {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        filter: brightness(1);
+      }
+      42% {
+        transform: translate(-50%, -50%) scale(1.09);
+        filter: brightness(1.12);
+      }
+    }
+
+    @keyframes rewardGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 rgba(185,156,98,0);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(185,156,98,.12);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        display: block;
+      }
+
+      .info {
+        min-height: auto;
+        margin-bottom: 20px;
+      }
+
+      .arena-wrap,
+      .arena {
+        min-height: 560px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        padding: 16px;
+      }
+
+      .lead {
+        font-size: 15px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stat {
+        min-height: 72px;
+        padding: 10px;
+      }
+
+      .stat b {
+        font-size: 22px;
+      }
+
+      .arena-wrap,
+      .arena {
+        min-height: 520px;
+      }
+
+      .skin-core {
+        width: 230px;
+      }
+
+      .product-tube {
+        width: 110px;
+        height: 208px;
+      }
+
+      .product-image {
+        width: min(86%, 205px);
+        max-height: 280px;
+      }
+
+      .official-product-slot {
+        width: min(82%, 190px);
+        min-height: 250px;
+      }
+
+      .actions {
+        display: grid;
+      }
+
+      .certificate-head {
+        display: grid;
+      }
+
+      .certificate-badge {
+        width: 100%;
+      }
+
+      .certificate-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bubble {
+        min-width: 86px;
+        min-height: 86px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="info">
+      <div>
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M16 3c5 5 8 9 8 15a8 8 0 0 1-16 0c0-6 3-10 8-15Z" fill="#8bb9ae"/>
+              <path d="M12 19c2.5 2 5.5 2 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span>FASCINÉ 梵希婗｜Glow Defense Ritual</span>
+        </div>
+
+        <h1>日間防護光感任務</h1>
+        <p class="lead">以防曬為今日主軸，30 秒內守住肌膚光感。點擊防護能量、清除日間干擾，完成後產生專屬護膚稱號。</p>
+
+        <div class="chips" aria-label="遊戲目標">
+          <span class="chip"><i></i>日間防護</span>
+          <span class="chip"><i></i>光老化守護</span>
+          <span class="chip"><i></i>完成任務獎勵</span>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="startBtn" type="button">開始防護任務</button>
+        </div>
+        <div class="combo" id="comboText" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <div class="stats" aria-label="遊戲分數">
+          <div class="stat">
+            <b id="timeText">30</b>
+            <span>剩餘秒數</span>
+          </div>
+          <div class="stat">
+            <b id="scoreText">0</b>
+            <span>光感值</span>
+          </div>
+          <div class="stat">
+            <b id="comboScore">0</b>
+            <span>最佳連續守護</span>
+          </div>
+        </div>
+
+        <section class="result" id="resultPanel" aria-live="polite">
+          <article class="certificate">
+            <div class="certificate-head">
+              <div>
+                <small>FASCINÉ 日間防護光感任務</small>
+                <h2 id="resultTitle">日間防護行動派</h2>
+              </div>
+              <div class="certificate-badge">
+                完成紅利
+                <b>100</b>
+                點
+              </div>
+            </div>
+            <p id="resultCopy"></p>
+            <div class="certificate-grid">
+              <div class="certificate-item">
+                <b id="certificateScore">0</b>
+                <span>光感值</span>
+              </div>
+              <div class="certificate-item">
+                <b id="certificateCombo">0</b>
+                <span>最佳連續守護</span>
+              </div>
+              <div class="certificate-item">
+                <b id="certificateDate">--</b>
+                <span>完成日期</span>
+              </div>
+            </div>
+            <p class="certificate-note">記得截圖此結果頁，回覆 FASCINÉ 官方 LINE，即可依活動規則登記紅利點數。</p>
+          </article>
+          <div class="actions">
+            <a class="link-button" href="https://fascine.cyberbiz.co/products/sun-cream-pure" target="_blank" rel="noopener">前往了解裸紗防曬</a>
+            <button class="outline" id="restartBtn" type="button">再玩一次</button>
+          </div>
+          <div class="rules">
+            <b>活動規則</b>：每人限登記一次，紅利發放依官方 LINE 回覆與活動公告為準。
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="arena-wrap">
+      <div class="arena ready" id="arena" data-message="點擊開始，啟動光感防衛">
+        <div class="skin-core" id="skinCore">
+          <div class="product-focus">
+            <span class="focus-label">今日主軸｜日間防護</span>
+            <img class="product-image" src="assets/official-sun-cream.png" alt="FASCINÉ 裸紗防曬 SUN CREAM">
+            <div class="focus-tags">
+              <span>裸紗膚觸</span>
+              <span>妝前服貼</span>
+              <span>防護光老化</span>
+              <span>潤色／無潤色</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const duration = 30;
+    const rewardPoints = 100;
+
+    const bubbleTypes = [
+      { label: "UVA 長波", sub: "光老化壓力", group: "uv", points: 12, kind: "bad" },
+      { label: "UVB 短波", sub: "日曬刺激", group: "uv", points: 12, kind: "bad" },
+      { label: "曝曬高峰", sub: "中午通勤", group: "uv", points: 11, kind: "bad" },
+      { label: "窗邊日照", sub: "室內也有光", group: "uv", points: 10, kind: "bad" },
+      { label: "陰天忽略", sub: "UVA 仍存在", group: "uv", points: 10, kind: "bad" },
+      { label: "海邊反光", sub: "加倍曝曬", group: "uv", points: 12, kind: "bad" },
+      { label: "騎車通勤", sub: "臉部直曬", group: "uv", points: 11, kind: "bad" },
+      { label: "悶熱黏膩", sub: "防曬負擔", group: "texture", points: 10, kind: "bad" },
+      { label: "油光浮粉", sub: "妝感不穩", group: "texture", points: 10, kind: "bad" },
+      { label: "厚重膜感", sub: "不想天天擦", group: "texture", points: 10, kind: "bad" },
+      { label: "泛白厚重", sub: "妝感卡住", group: "makeup", points: 10, kind: "bad" },
+      { label: "搓泥卡粉", sub: "底妝打架", group: "makeup", points: 10, kind: "bad" },
+      { label: "氣色暗掉", sub: "妝前失焦", group: "makeup", points: 9, kind: "bad" },
+      { label: "忘記補擦", sub: "防線中斷", group: "refresh", points: 11, kind: "bad" },
+      { label: "流汗摩擦", sub: "防線變薄", group: "refresh", points: 10, kind: "bad" },
+      { label: "口罩摩擦", sub: "局部脫落", group: "refresh", points: 10, kind: "bad" },
+      { label: "晚間殘留", sub: "清潔不完整", group: "cleanse", points: 10, kind: "bad" },
+      { label: "毛孔悶住", sub: "卸除警訊", group: "cleanse", points: 9, kind: "bad" },
+      { label: "輕透防護", sub: "日間守護", group: "uv", points: 15, kind: "good" },
+      { label: "足量塗抹", sub: "防護到位", group: "uv", points: 15, kind: "good" },
+      { label: "寬頻防護", sub: "UVA／UVB", group: "uv", points: 15, kind: "good" },
+      { label: "戶外守護", sub: "紫外線應對", group: "uv", points: 13, kind: "good" },
+      { label: "日常防線", sub: "出門前一步", group: "uv", points: 13, kind: "good" },
+      { label: "通勤防護", sub: "城市日照", group: "uv", points: 13, kind: "good" },
+      { label: "裸紗膚觸", sub: "清爽不厚重", group: "texture", points: 14, kind: "good" },
+      { label: "清爽成膜", sub: "不黏手", group: "texture", points: 13, kind: "good" },
+      { label: "輕盈水感", sub: "舒服防護", group: "texture", points: 13, kind: "good" },
+      { label: "不悶不黏", sub: "夏日友善", group: "texture", points: 13, kind: "good" },
+      { label: "不泛白", sub: "自然透光", group: "makeup", points: 13, kind: "good" },
+      { label: "潤色服貼", sub: "妝前光感", group: "makeup", points: 13, kind: "good" },
+      { label: "柔焦膚色", sub: "自然修飾", group: "makeup", points: 13, kind: "good" },
+      { label: "底妝服貼", sub: "不易卡粉", group: "makeup", points: 13, kind: "good" },
+      { label: "自然透亮", sub: "日間光感", group: "makeup", points: 13, kind: "good" },
+      { label: "無潤色清透", sub: "自然防護", group: "texture", points: 13, kind: "good" },
+      { label: "補擦意識", sub: "防線延續", group: "refresh", points: 14, kind: "good" },
+      { label: "外出補擦", sub: "續航防護", group: "refresh", points: 14, kind: "good" },
+      { label: "午後續防", sub: "防線不中斷", group: "refresh", points: 13, kind: "good" },
+      { label: "流汗後補", sub: "重新守護", group: "refresh", points: 13, kind: "good" },
+      { label: "晚間卸除", sub: "防曬重置", group: "cleanse", points: 12, kind: "good" },
+      { label: "溫和洗卸", sub: "收尾乾淨", group: "cleanse", points: 12, kind: "good" },
+      { label: "毛孔減負", sub: "清潔重置", group: "cleanse", points: 12, kind: "good" },
+      { label: "防曬卸除", sub: "夜間第一步", group: "cleanse", points: 12, kind: "good" },
+      { label: "不黏膩", sub: "夏日清爽", group: "texture", points: 13, kind: "good" }
+    ];
+
+    const resultTypes = {
+      uv: {
+        title: "紫外線防線行動派",
+        copy: "你最會守住日間防線。出門前擦足量、戶外活動留意曝曬高峰，能讓 UVA／UVB 對肌膚的干擾降到最低。"
+      },
+      texture: {
+        title: "裸紗清爽管理型",
+        copy: "你很在意防曬擦起來的膚觸。清爽、不黏膩、不厚重，是讓防曬每天都願意使用的關鍵。"
+      },
+      makeup: {
+        title: "妝前服貼光感型",
+        copy: "你重視防曬後的妝感表現。潤色服貼、不泛白、自然透光，能讓日間防護和底妝質感一起加分。"
+      },
+      refresh: {
+        title: "補擦防線續航型",
+        copy: "你很有補擦意識。外出時間拉長時，記得延續防線，才能讓日間防護不只停在出門前。"
+      },
+      cleanse: {
+        title: "晚間卸除重置型",
+        copy: "你知道防曬任務不只白天。晚間把防曬與髒污溫和卸除，隔天的防護節奏才會更乾淨俐落。"
+      }
+    };
+
+    const arena = document.getElementById("arena");
+    const skinCore = document.getElementById("skinCore");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const timeText = document.getElementById("timeText");
+    const scoreText = document.getElementById("scoreText");
+    const comboScore = document.getElementById("comboScore");
+    const comboText = document.getElementById("comboText");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultCopy = document.getElementById("resultCopy");
+    const certificateScore = document.getElementById("certificateScore");
+    const certificateCombo = document.getElementById("certificateCombo");
+    const certificateDate = document.getElementById("certificateDate");
+
+    let timerId = null;
+    let spawnId = null;
+    let running = false;
+    let timeLeft = duration;
+    let score = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let groupScores = {};
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+
+    function startGame() {
+      running = true;
+      timeLeft = duration;
+      score = 0;
+      combo = 0;
+      bestCombo = 0;
+      groupScores = { uv: 0, texture: 0, makeup: 0, refresh: 0, cleanse: 0 };
+      resultPanel.classList.remove("show");
+      arena.classList.remove("ready", "finished");
+      arena.dataset.message = "";
+      skinCore.classList.remove("complete");
+      startBtn.classList.add("hidden");
+      clearArena();
+      updateStats();
+      spawnBubble();
+
+      timerId = window.setInterval(() => {
+        timeLeft -= 1;
+        updateStats();
+
+        if (timeLeft <= 0) {
+          finishGame();
+        }
+      }, 1000);
+
+      spawnId = window.setInterval(spawnBubble, 820);
+    }
+
+    function spawnBubble() {
+      if (!running) {
+        return;
+      }
+
+      const data = bubbleTypes[Math.floor(Math.random() * bubbleTypes.length)];
+      const bubble = document.createElement("div");
+      const isMobile = window.matchMedia("(max-width: 560px)").matches;
+      const size = Math.floor((isMobile ? 88 : 78) + Math.random() * (isMobile ? 38 : 50));
+      const bounds = arena.getBoundingClientRect();
+      const left = Math.max(26, Math.random() * (bounds.width - size - 52));
+      const top = Math.max(26, Math.random() * (bounds.height - size - 52));
+      const dx = Math.round((Math.random() * 48 - 24));
+      const dy = Math.round((Math.random() * 48 - 24));
+
+      bubble.className = `bubble ${data.kind} ${data.group}`;
+      bubble.style.setProperty("--size", `${size}px`);
+      bubble.style.setProperty("--left", `${left}px`);
+      bubble.style.setProperty("--top", `${top}px`);
+      bubble.style.setProperty("--dx", `${dx}px`);
+      bubble.style.setProperty("--dy", `${dy}px`);
+      bubble.style.setProperty("--speed", `${3 + Math.random() * 2}s`);
+      const symbol = data.kind === "good" ? "+" : "!";
+      bubble.innerHTML = `<button type="button" aria-label="點擊${data.label}保養卡"><mark>${symbol}</mark><b>${data.label}</b><em>${data.sub}</em></button>`;
+      bubble.addEventListener("click", event => {
+        event.stopPropagation();
+        popBubble(bubble, data);
+      });
+
+      arena.appendChild(bubble);
+      window.setTimeout(() => {
+        if (bubble.isConnected && running) {
+          bubble.remove();
+          combo = 0;
+          comboText.textContent = "";
+        }
+      }, isMobile ? 3600 : 3300);
+    }
+
+    function popBubble(bubble, data) {
+      if (!running || bubble.classList.contains("popped")) {
+        return;
+      }
+
+      const rect = bubble.getBoundingClientRect();
+      const arenaRect = arena.getBoundingClientRect();
+      const x = rect.left - arenaRect.left + rect.width / 2;
+      const y = rect.top - arenaRect.top + rect.height / 2;
+      combo += 1;
+      bestCombo = Math.max(bestCombo, combo);
+      const comboBonus = Math.min(10, Math.floor(combo / 3) * 2);
+      const points = data.points + comboBonus;
+
+      score += points;
+      groupScores[data.group] += points;
+      bubble.classList.add("popped");
+      floatScore(x, y, `+${points}`);
+      createSparks(x, y, 10);
+      pulseCore();
+      updateStats();
+
+      if (combo >= 3) {
+        comboText.textContent = `${combo} 次連續守護，光感防衛力提升`;
+      }
+
+      window.setTimeout(() => bubble.remove(), 260);
+    }
+
+    function pulseCore() {
+      skinCore.classList.remove("hit");
+      void skinCore.offsetWidth;
+      skinCore.classList.add("hit");
+      window.setTimeout(() => skinCore.classList.remove("hit"), 230);
+    }
+
+    function floatScore(x, y, text) {
+      const label = document.createElement("span");
+      label.className = "float-score";
+      label.style.setProperty("--x", `${x}px`);
+      label.style.setProperty("--y", `${y}px`);
+      label.textContent = text;
+      arena.appendChild(label);
+      window.setTimeout(() => label.remove(), 700);
+    }
+
+    function createSparks(x, y, count) {
+      for (let index = 0; index < count; index += 1) {
+        const spark = document.createElement("i");
+        const angle = (Math.PI * 2 * index) / count;
+        const distance = 44 + Math.random() * 38;
+        spark.className = "spark";
+        spark.style.left = `${x}px`;
+        spark.style.top = `${y}px`;
+        spark.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--y", `${Math.sin(angle) * distance}px`);
+        arena.appendChild(spark);
+        window.setTimeout(() => spark.remove(), 660);
+      }
+    }
+
+    function finishGame() {
+      running = false;
+      window.clearInterval(timerId);
+      window.clearInterval(spawnId);
+      timeLeft = 0;
+      updateStats();
+      arena.classList.add("finished");
+      arena.dataset.message = "任務完成，光感防線達成";
+      clearBubblesOnly();
+      skinCore.classList.add("complete");
+      completionBurst();
+      showResult();
+      scrollResultIntoView();
+    }
+
+    function showResult() {
+      const topGroup = Object.entries(groupScores).sort((a, b) => b[1] - a[1])[0][0];
+      const data = resultTypes[topGroup] || resultTypes.uv;
+      resultTitle.textContent = data.title;
+      resultCopy.textContent = `${data.copy} 本次光感值 ${score}，最佳連續守護 ${bestCombo}。`;
+      certificateScore.textContent = score;
+      certificateCombo.textContent = bestCombo;
+      certificateDate.textContent = formatToday();
+      resultPanel.classList.add("show");
+    }
+
+    function completionBurst() {
+      const rect = arena.getBoundingClientRect();
+      createSparks(rect.width / 2, rect.height / 2, 28);
+      floatScore(rect.width / 2, rect.height * .34, "任務完成");
+    }
+
+    function formatToday() {
+      const today = new Date();
+      return `${today.getMonth() + 1}/${today.getDate()}`;
+    }
+
+    function scrollResultIntoView() {
+      if (window.matchMedia("(max-width: 980px)").matches) {
+        resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function updateStats() {
+      timeText.textContent = timeLeft;
+      scoreText.textContent = score;
+      comboScore.textContent = bestCombo;
+    }
+
+    function clearArena() {
+      arena.querySelectorAll(".bubble, .float-score, .spark").forEach(element => element.remove());
+    }
+
+    function clearBubblesOnly() {
+      arena.querySelectorAll(".bubble").forEach(element => element.remove());
+    }
+
+  </script>
+</body>
+</html>
